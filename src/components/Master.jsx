@@ -1,0 +1,20 @@
+import { Link } from "react-router-dom"
+import "../components/styles.css"
+
+function Master() {
+    return (
+        <>
+            <div className="head">
+                <Link to="/" >Main</Link>
+                <Link to="/temperature" >Weather Page</Link>
+                <Link to="/Population"> Population</Link>
+                <Link to="/education"> Education</Link>
+                                  <Link to="/foodrecipe"> Foodrecipe</Link>
+                <br></br>
+                <h3>Welcome to API access via axias!!!!</h3>
+            </div>
+        </>
+    )
+}
+
+export default Master
