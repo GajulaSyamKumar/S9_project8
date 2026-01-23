@@ -8,7 +8,7 @@
 /* ===== Body ===== */
 body {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #c56f07, #a4b833);
   font-family: "Poppins", "Segoe UI", sans-serif;
   display: flex;
   justify-content: center;
@@ -121,6 +121,7 @@ h3 {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -128,10 +129,61 @@ h3 {
 }
 
 /* ===== Mobile ===== */
-@media (max-width: 600px) {
-  input[type="text"],
-  button {
-    width: 90%;
-    margin-top: 10px;
-  }
+input[type="text"],
+button {
+  width: 90%;
+  margin-top: 10px;
+}
+
+
+/* ===== Water Resources ===== */
+.water-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.water-list {
+  list-style-type: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+}
+
+.water-item {
+  background: linear-gradient(135deg, rgba(0, 191, 255, 0.2), rgba(30, 144, 255, 0.3));
+  padding: 15px;
+  border-radius: 10px;
+  min-width: 250px;
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(135, 206, 250, 0.3);
+  transition: transform 0.2s;
+}
+
+.water-item:hover {
+  transform: translateY(-5px);
+  background: linear-gradient(135deg, rgba(0, 191, 255, 0.3), rgba(30, 144, 255, 0.4));
+  border-color: rgba(135, 206, 250, 0.6);
+}
+
+.water-item strong {
+  display: block;
+  font-size: 1.1em;
+  margin-bottom: 5px;
+}
+
+.water-item .type {
+  font-size: 0.9em;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.error {
+  color: #ff6b6b;
+  font-weight: bold;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  border-radius: 8px;
+  margin-top: 20px;
 }

@@ -3,86 +3,106 @@ import axios from "axios";
 import "../components/styles.css";
 
 const Food = () => {
-    const [query, setQuery] = useState("");
     const [foodData, setFoodData] = useState([]);
-    const [error, setError] = useState("");
+    const [selectedRecipe, setSelectedRecipe] = useState(null);
+    const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
 
-    const fetchFood = async () => {
-        if (!query.trim()) {
-            setError("Enter a food query");
-            setFoodData([]);
-            return;
-        }
+    // Fetch Indian Food on Mount
+    React.useEffect(() => {
+        fetchFood("Indian", true);
+    }, []);
 
+    const fetchFood = async (query, isCategory = false) => {
         try {
-            setError("");
             setLoading(true);
-            // Using TheMealDB API
-            const response = await axios.get(`https://www.themealdb.com/api/json/v1/1/search.php`, {
-                params: {
-                    s: query
-                }
-            });
+            setError("");
+            setSelectedRecipe(null);
 
-            setFoodData(response.data.meals || []);
+            let url;
+            if (isCategory) {
+                url = `https://www.themealdb.com/api/json/v1/1/filter.php?a=${query}`;
+            } else {
+                url = `https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`;
+            }
 
+            const response = await axios.get(url);
+            if (response.data.meals) {
+                setFoodData(response.data.meals);
+            } else {
+                setFoodData([]);
+                setError("No results found");
+            }
         } catch (err) {
-            setFoodData([]);
-            setError("Invalid query or API error");
+            setError("Failed to fetch recipes");
         } finally {
             setLoading(false);
         }
     };
 
+    const handleSearch = () => {
+        if (searchQuery.trim()) {
+            fetchFood(searchQuery);
+        }
+    };
+
+    const fetchDetails = async (id) => {
+        if (selectedRecipe && selectedRecipe.idMeal === id) {
+            setSelectedRecipe(null); // Toggle off
+            return;
+        }
+
+        try {
+            const response = await axios.get(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+            setSelectedRecipe(response.data.meals[0]);
+        } catch (err) {
+            console.error("Failed to fetch details");
+        }
+    };
+
     return (
         <div>
-            <br />
+            <h2>Food Recipes</h2>
+            <div style={{ marginBottom: "20px" }}>
+                <input
+                    type="text"
+                    placeholder="Search for food..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{ padding: "10px", width: "300px", borderRadius: "5px", border: "1px solid #ccc", marginRight: "10px" }}
+                />
+                <button onClick={handleSearch}>Search</button>
+            </div>
+            {loading && <p>Loading recipes...</p>}
+            {error && <h3 style={{ color: "red" }}>{error}</h3>}
 
-            <input
-                type="text"
-                placeholder="Enter food type (e.g., pizza)"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-            />
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "20px", padding: "20px" }}>
+                {foodData.map((meal) => (
+                    <div key={meal.idMeal} className="card" style={{ border: "1px solid #ccc", borderRadius: "10px", padding: "15px", background: "rgba(255,255,255,0.1)" }}>
+                        <img src={meal.strMealThumb} alt={meal.strMeal} style={{ width: "100%", borderRadius: "10px" }} />
+                        <h3>{meal.strMeal}</h3>
+                        <button onClick={() => fetchDetails(meal.idMeal)}>
+                            {selectedRecipe && selectedRecipe.idMeal === meal.idMeal ? "Hide Details" : "View Recipe"}
+                        </button>
 
-            <button onClick={fetchFood} disabled={loading}>Get Recipes</button>
-
-            {loading && <p>Loading...</p>}
-
-            <br /><br />
-
-            {foodData.length > 0 && (
-                <div>
-                    <h3>Results for: {query}</h3>
-                    {foodData.slice(0, 10).map((meal, index) => (
-                        <div key={index} style={{ marginBottom: '20px', border: '1px solid #ccc', padding: '10px' }}>
-                            <h4>{meal.strMeal}</h4>
-                            {meal.strMealThumb && <img src={meal.strMealThumb} alt={meal.strMeal} width="200" />}
-                            {meal.strInstructions && <p><strong>Instructions:</strong> {meal.strInstructions}</p>}
-                            {meal.strCategory && <p><strong>Category:</strong> {meal.strCategory}</p>}
-                            {meal.strArea && <p><strong>Area:</strong> {meal.strArea}</p>}
-                            {meal.strSource && <p><a href={meal.strSource} target="_blank" rel="noopener noreferrer">View Full Recipe</a></p>}
-                            {meal.strYoutube && <p><a href={meal.strYoutube} target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>}
-                            <div>
-                                <strong>Ingredients:</strong>
-                                <ul>
-                                    {Array.from({ length: 20 }, (_, i) => i + 1).map(i => {
-                                        const ingredient = meal[`strIngredient${i}`];
-                                        const measure = meal[`strMeasure${i}`];
-                                        if (ingredient && ingredient.trim()) {
-                                            return <li key={i}>{measure} {ingredient}</li>;
-                                        }
-                                        return null;
-                                    }).filter(Boolean)}
-                                </ul>
+                        {selectedRecipe && selectedRecipe.idMeal === meal.idMeal && (
+                            <div style={{ marginTop: "10px", textAlign: "left", fontSize: "0.9em" }}>
+                                <h4>Instructions:</h4>
+                                <p style={{ whiteSpace: "pre-line" }}>{selectedRecipe.strInstructions}</p>
+                                <div style={{ marginTop: "10px" }}>
+                                    {selectedRecipe.strSource && (
+                                        <a href={selectedRecipe.strSource} target="_blank" rel="noopener noreferrer" style={{ color: "#4facfe", marginRight: "15px" }}>Full Source</a>
+                                    )}
+                                    {selectedRecipe.strYoutube && (
+                                        <a href={selectedRecipe.strYoutube} target="_blank" rel="noopener noreferrer" style={{ color: "#ff0000" }}>Watch on YouTube</a>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            {error && <h2 style={{ color: "red" }}>{error}</h2>}
+                        )}
+                    </div>
+                ))}
+            </div>
         </div>
     );
 };
